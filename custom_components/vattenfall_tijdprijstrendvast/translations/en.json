@@ -1,0 +1,27 @@
+{
+    "config": {
+        "abort": {
+            "already_configured": "Device is already configured"
+        },
+        "error": {
+            "cannot_connect": "Failed to connect",
+            "invalid_auth": "Invalid authentication",
+            "unknown": "Unexpected error"
+        },
+        "step": {
+            "user": {
+                "data": {
+                    "name": "Name",
+                    "input_list": "List of inputs to monitor, typically P1 smart meter inputs.",
+                    "tariff_1_price": "Summer Normal (tariff 1) price in Euro per kWh",
+                    "tariff_2_price": "Summer Low (tariff 2) price in Euro per kWh",
+                    "tariff_3_price": "Summer Lowest (tariff 3) price in Euro per kWh",
+                    "tariff_4_price": "Winter Normal (tariff 4) price in Euro per kWh",
+                    "tariff_5_price": "Winter Low (tariff 5) price in Euro per kWh",
+                    "tariff_6_price": "Winter Lower (tariff 6) price in Euro per kWh",
+                    "input_holiday": "Holiday input. An input defining whether it is a public holiday."
+                }
+            }
+        }
+    }
+}

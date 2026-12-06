@@ -1,0 +1,13 @@
+{
+  "domain": "vattenfall_tijdprijstrendvast",
+  "name": "Vattenfall TijdPrijs Trend Vast stroomtarieven",
+  "codeowners": [
+    "@sirzandt"
+  ],
+  "config_flow": true,
+  "dependencies": [],
+  "documentation": "https://github.com/sirzandt/vattenfall_tijdprijstrendvast",
+  "iot_class": "local_polling",
+  "version": "0.1.0",
+  "requirements": ["holidays==0.102"]
+}
