@@ -249,38 +249,38 @@ class TariffManager:
                 start_datetime -= timedelta(days=1)
         return start_datetime, end_datetime
 
-    def get_current_tariff(self, now: datetime) -> Tariff | None:
-        """Return the current tariff based on the time and configuration."""
-        tariff_templates = self.tariff_template_manager.get_today_tariff_templates(now)
-        for template in tariff_templates:
-            for time_frame in template.time_frames:
-                start_time, end_time = self._convert_time_frame_to_datetime(
-                    time_frame, now
-                )
-                if start_time <= now < end_time:
-                    tariff_price = self.config.get(template.tariff_price_name, 0.0)
-                    return Tariff(
-                        start_time=start_time,
-                        end_time=end_time,
-                        tariff_type=template.tariff_type,
-                        tariff_price=tariff_price,
-                        is_public_holiday=template.is_public_holiday,
-                    )
-        return None  # If no current tariff is found, return None
+    # def get_current_tariff(self, now: datetime) -> Tariff | None:
+    #     """Return the current tariff based on the time and configuration."""
+    #     tariff_templates = self.tariff_template_manager.get_today_tariff_templates(now)
+    #     for template in tariff_templates:
+    #         for time_frame in template.time_frames:
+    #             start_time, end_time = self._convert_time_frame_to_datetime(
+    #                 time_frame, now
+    #             )
+    #             if start_time <= now < end_time:
+    #                 tariff_price = self.config.get(template.tariff_price_name, 0.0)
+    #                 return Tariff(
+    #                     start_time=start_time,
+    #                     end_time=end_time,
+    #                     tariff_type=template.tariff_type,
+    #                     tariff_price=tariff_price,
+    #                     is_public_holiday=template.is_public_holiday,
+    #                 )
+    #     return None  # If no current tariff is found, return None
 
-    def get_next_tariff(self, now: datetime) -> Tariff:
-        """Return the next tariff based on the time and configuration."""
-        current_tariff = self.get_current_tariff(now)
-        if current_tariff is None:
-            # If there is no current tariff, we can assume the next tariff is the first one of today
-            today_tariffs = self.get_today_tariffs(now)
-            if today_tariffs:
-                return today_tariffs[0]
-            else:
-                # If there are no tariffs for today, we can return a default tariff or raise an exception
-                raise ValueError("No tariffs available for today.")
-        next_start_time = current_tariff.end_time
-        return self.get_current_tariff(next_start_time)
+    # def get_next_tariff(self, now: datetime) -> Tariff:
+    #     """Return the next tariff based on the time and configuration."""
+    #     current_tariff = self.get_current_tariff(now)
+    #     if current_tariff is None:
+    #         # If there is no current tariff, we can assume the next tariff is the first one of today
+    #         today_tariffs = self.get_today_tariffs(now)
+    #         if today_tariffs:
+    #             return today_tariffs[0]
+    #         else:
+    #             # If there are no tariffs for today, we can return a default tariff or raise an exception
+    #             raise ValueError("No tariffs available for today.")
+    #     next_start_time = current_tariff.end_time
+    #     return self.get_current_tariff(next_start_time)
 
     def get_tariffs_for_timeframe(self, from_datetime: datetime, to_datetime: datetime):
         """Return the tariffs for a given timeframe based on the time and configuration."""

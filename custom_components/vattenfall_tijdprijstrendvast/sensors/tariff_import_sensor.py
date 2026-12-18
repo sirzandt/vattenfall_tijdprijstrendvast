@@ -15,7 +15,7 @@ from homeassistant.helpers.event import (
     async_track_state_change_event,
 )
 
-from config.custom_components.vattenfall_tijdprijstrendvast.const import (
+from custom_components.vattenfall_tijdprijstrendvast.const import (
     CONF_INPUT_LIST,
 )
 
@@ -77,7 +77,7 @@ class TariffImportSensor(RestoreSensor):
 
         try:
             diff = float(new_state.state) - float(old_state.state)
-        except TypeError, ValueError:
+        except (TypeError, ValueError):
             return
 
         if self.active_tariff == self.current_active_tariff:

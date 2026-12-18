@@ -16,22 +16,6 @@ def test_get_season_winter(month):
     tariffManager = tariffs.TarrifTemplateManager()
     assert tariffManager.get_season(tariffs.datetime(2023, month, 1)) == tariffs.TARIFF_SEASONS[1]
 
-def test_get_today_tariff():
-    """Test get_today_tariff_templates function."""
-    config = {
-        tariffs.CONF_TARIFF_1_PRICE: 0.20,
-        tariffs.CONF_TARIFF_2_PRICE: 0.30,
-        tariffs.CONF_TARIFF_3_PRICE: 0.25,
-        tariffs.CONF_TARIFF_4_PRICE: 0.15,
-        tariffs.CONF_TARIFF_5_PRICE: 0.35,
-        tariffs.CONF_TARIFF_6_PRICE: 0.10,
-    }
-    tariffManager = tariffs.TariffManager(config)
-    now = tariffs.datetime(2023, 6, 15, 10, 0)  # A summer weekday
-    tariffs_today = tariffManager.get_current_tariff(now)
-    assert tariffs_today is not None
-    assert tariffs_today.tariff_type == tariffs.TARIFF_TYPES[0]
-
 def _create_tariff_manager():
     config = {
         tariffs.CONF_TARIFF_1_PRICE: 0.20,

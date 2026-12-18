@@ -1,6 +1,6 @@
 """Sensor for current tariff type."""
 
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Any, override
 
 from homeassistant.components.sensor import RestoreSensor, SensorDeviceClass
@@ -8,7 +8,7 @@ from homeassistant.core import callback
 from homeassistant.helpers.event import async_track_time_change
 from homeassistant.util import dt as dt_util
 
-from config.custom_components.vattenfall_tijdprijstrendvast.const import (
+from custom_components.vattenfall_tijdprijstrendvast.const import (
     ATTR_CURRENT_PUBLIC_HOLIDAY,
     ATTR_CURRENT_TARIFF_PRICE,
     ATTR_CURRENT_TARIFF_START_TIME,
@@ -20,7 +20,7 @@ from config.custom_components.vattenfall_tijdprijstrendvast.const import (
     CURRENT_TARIFF_TYPE_SENSOR,
     TARIFF_TYPES,
 )
-from config.custom_components.vattenfall_tijdprijstrendvast.tariffs import TariffManager
+from custom_components.vattenfall_tijdprijstrendvast.tariffs import TariffManager
 
 
 class CurrentTariffTypeSensor(RestoreSensor):
@@ -45,9 +45,10 @@ class CurrentTariffTypeSensor(RestoreSensor):
     @property
     def extra_state_attributes(self) -> dict[str, Any]:
         """Return the state attributes."""
-        today = dt_util.now()
-        current_tariff = self.tariff_manager.get_current_tariff(today)
-        next_tariff = self.tariff_manager.get_next_tariff(today)
+        current_tariff = self.current_tariff
+        next_tariff = self.next_tariff
+        if current_tariff is None or next_tariff is None:
+            return {}
         return {
             ATTR_CURRENT_TARIFF_START_TIME: current_tariff.start_time,
             ATTR_CURRENT_TARIFF_TYPE: current_tariff.tariff_type,
@@ -79,9 +80,14 @@ class CurrentTariffTypeSensor(RestoreSensor):
         self.async_write_ha_state()
 
     def _update_entity_state(self, now: datetime | None = None) -> None:
-        # t1 = self.tariff_manager.get_current_tariff(
-        #     datetime(now.year, now.month, now.day, 0, 3, 0)
-        # )
-        #        current_tariff = self.tariff_manager.get_current_tariff(now)
-        current_tariff = self.tariff_manager.get_current_tariff(now)
-        self._attr_native_value = current_tariff.tariff_type
+        tomorrow = now + timedelta(days=1)
+        tariffs = self.tariff_manager.get_tariffs_for_timeframe(now, tomorrow)
+        if tariffs.length > 0:
+            self.current_tariff = tariffs[0]
+        else:
+            self.current_tariff = None
+        if tariffs.length > 1:
+            self.next_tariff = tariffs[1]
+        else:
+            self.next_tariff = None
+        self._attr_native_value = self.current_tariff.tariff_type

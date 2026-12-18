@@ -3,7 +3,7 @@
 from homeassistant.components.calendar import CalendarEntity, CalendarEvent
 from homeassistant.util import dt as dt_util
 
-from config.custom_components.vattenfall_tijdprijstrendvast.tariffs import TariffManager
+from custom_components.vattenfall_tijdprijstrendvast.tariffs import TariffManager
 
 
 class CalendarTariffsSensor(CalendarEntity):
@@ -33,7 +33,7 @@ class CalendarTariffsSensor(CalendarEntity):
     async def async_update(self) -> None:
         """Update the sensor."""
         today = dt_util.now()
-        current_tariff = self.tariff_manager.get_current_tariff(today)
+        current_tariff = self.tariff_manager.get_tariffs_for_timeframe(today, today)[0]
         self._event = CalendarEvent(
             start=current_tariff.start_time,
             end=current_tariff.end_time,
@@ -44,16 +44,13 @@ class CalendarTariffsSensor(CalendarEntity):
     async def async_get_events(self, hass, start_date, end_date):
         """Return the events for the calendar."""
         events = []
-        current_time = start_date
-        while current_time < end_date:
-            current_tariff = self.tariff_manager.get_current_tariff(current_time)
+        for tariff in self.tariff_manager.get_tariffs_for_timeframe(start_date, end_date):
             events.append(
                 CalendarEvent(
-                    start=current_tariff.start_time,
-                    end=current_tariff.end_time,
-                    summary=f"Current Tariff: {current_tariff.tariff_type}",
-                    description=f"Price: {current_tariff.tariff_price} EUR/kWh",
+                    start=tariff.start_time,
+                    end=tariff.end_time,
+                    summary=f"Current Tariff: {tariff.tariff_type}",
+                    description=f"Price: {tariff.tariff_price} EUR/kWh",
                 )
             )
-            current_time = current_tariff.end_time
         return events
